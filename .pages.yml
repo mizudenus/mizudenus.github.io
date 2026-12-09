@@ -1,0 +1,209 @@
+
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: articles
+    label: Articles
+    type: collection
+    path: src/content/articles
+    filename: "{primary}.md"
+    view:
+      fields: [title, pubDate, category, draft, featured]
+      primary: title
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: pubDate
+        type: date
+        required: true
+      - name: updatedDate
+        type: date
+      - name: tags
+        type: string
+        list: true
+      - name: category
+        type: string
+      - name: cover
+        type: image
+      - name: draft
+        type: boolean
+        default: false
+      - name: featured
+        type: boolean
+        default: false
+      - name: body
+        type: rich-text
+
+  - name: journals
+    label: Journal
+    type: collection
+    path: src/content/journals
+    filename: "{primary}.md"
+    view:
+      fields: [title, pubDate, category, draft]
+      primary: title
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: pubDate
+        type: date
+        required: true
+      - name: updatedDate
+        type: date
+      - name: tags
+        type: string
+        list: true
+      - name: category
+        type: string
+      - name: cover
+        type: image
+      - name: draft
+        type: boolean
+        default: false
+      - name: featured
+        type: boolean
+        default: false
+      - name: body
+        type: rich-text
+
+  - name: notes
+    label: Notes
+    type: collection
+    path: src/content/notes
+    filename: "{primary}.md"
+    view:
+      fields: [title, pubDate, category, draft]
+      primary: title
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: pubDate
+        type: date
+        required: true
+      - name: updatedDate
+        type: date
+      - name: tags
+        type: string
+        list: true
+      - name: category
+        type: string
+      - name: cover
+        type: image
+      - name: draft
+        type: boolean
+        default: false
+      - name: featured
+        type: boolean
+        default: false
+      - name: body
+        type: rich-text
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    filename: "{primary}.md"
+    view:
+      fields: [title, pubDate, category, draft]
+      primary: title
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: pubDate
+        type: date
+        required: true
+      - name: updatedDate
+        type: date
+      - name: tags
+        type: string
+        list: true
+      - name: category
+        type: string
+      - name: cover
+        type: image
+      - name: draft
+        type: boolean
+        default: false
+      - name: featured
+        type: boolean
+        default: false
+      - name: body
+        type: rich-text
+
+  - name: life
+    label: Life
+    type: collection
+    path: src/content/life
+    filename: "{primary}.md"
+    view:
+      fields: [title, pubDate, category, draft]
+      primary: title
+      sort: [pubDate, title]
+      default:
+        sort: pubDate
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: description
+        type: text
+        required: true
+      - name: pubDate
+        type: date
+        required: true
+      - name: updatedDate
+        type: date
+      - name: tags
+        type: string
+        list: true
+      - name: category
+        type: string
+      - name: cover
+        type: image
+      - name: draft
+        type: boolean
+        default: false
+      - name: featured
+        type: boolean
+        default: false
+      - name: body
+        type: rich-text
+
+settings:
+  content:
+    merge: true
