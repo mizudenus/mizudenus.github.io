@@ -1,0 +1,86 @@
+
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContentList from "../../components/ContentList.astro";
+import { sections } from "../../data/sections";
+import { taxonomySlug } from "../../utils/taxonomy";
+
+export async function getStaticPaths() {
+  const terms = new Map<string, string>();
+
+  for (const section of sections) {
+    const entries = await getCollection(
+      section.collection,
+      ({ data }) => !data.draft
+    );
+
+    for (const entry of entries) {
+      for (const tag of entry.data.tags) {
+        const slug = taxonomySlug(tag);
+        if (!terms.has(slug)) terms.set(slug, tag);
+      }
+    }
+  }
+
+  return Array.from(terms, ([slug, tag]) => ({
+    params: { tag: slug },
+    props: { tag },
+  }));
+}
+
+const { tag } = Astro.props;
+const slug = taxonomySlug(tag);
+
+const matchingEntries = [];
+
+for (const section of sections) {
+  const entries = await getCollection(
+    section.collection,
+    ({ data }) => !data.draft
+  );
+
+  matchingEntries.push(
+    ...entries
+      .filter(({ data }) =>
+        data.tags.some((item) => taxonomySlug(item) === slug)
+      )
+      .map((entry) => ({ ...entry, section: section.slug }))
+  );
+}
+---
+
+<BaseLayout title={`Tag: ${tag}`}>
+  <section class="taxonomy-header">
+    <p class="eyebrow">TAG</p>
+    <h1>{tag}</h1>
+    <p>{matchingEntries.length} entries</p>
+  </section>
+
+  <ContentList entries={matchingEntries} />
+</BaseLayout>
+
+<style>
+  .taxonomy-header {
+    padding: 75px 0 20px;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(42px, 6vw, 62px);
+    font-weight: 400;
+    margin: 18px 0 10px;
+  }
+
+  .taxonomy-header > p:last-child {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+</style>
+

@@ -1,0 +1,89 @@
+
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContentList from "../../components/ContentList.astro";
+import { sections } from "../../data/sections";
+import { taxonomySlug } from "../../utils/taxonomy";
+
+export async function getStaticPaths() {
+  const terms = new Map<string, string>();
+
+  for (const section of sections) {
+    const entries = await getCollection(
+      section.collection,
+      ({ data }) => !data.draft
+    );
+
+    for (const entry of entries) {
+      const category = entry.data.category;
+      if (!category) continue;
+
+      const slug = taxonomySlug(category);
+      if (!terms.has(slug)) terms.set(slug, category);
+    }
+  }
+
+  return Array.from(terms, ([slug, category]) => ({
+    params: { category: slug },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const slug = taxonomySlug(category);
+
+const matchingEntries = [];
+
+for (const section of sections) {
+  const entries = await getCollection(
+    section.collection,
+    ({ data }) => !data.draft
+  );
+
+  matchingEntries.push(
+    ...entries
+      .filter(
+        ({ data }) =>
+          data.category &&
+          taxonomySlug(data.category) === slug
+      )
+      .map((entry) => ({ ...entry, section: section.slug }))
+  );
+}
+---
+
+<BaseLayout title={`Category: ${category}`}>
+  <section class="taxonomy-header">
+    <p class="eyebrow">CATEGORY</p>
+    <h1>{category}</h1>
+    <p>{matchingEntries.length} entries</p>
+  </section>
+
+  <ContentList entries={matchingEntries} />
+</BaseLayout>
+
+<style>
+  .taxonomy-header {
+    padding: 75px 0 20px;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(42px, 6vw, 62px);
+    font-weight: 400;
+    margin: 18px 0 10px;
+  }
+
+  .taxonomy-header > p:last-child {
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+</style>
+

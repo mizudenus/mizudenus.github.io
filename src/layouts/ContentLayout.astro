@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "./BaseLayout.astro";
+import { taxonomySlug } from "../utils/taxonomy";
 
 interface Props {
   entry: {
@@ -40,12 +41,18 @@ const formatDate = (date: Date) =>
         <time datetime={data.pubDate.toISOString()}>
           {formatDate(data.pubDate)}
         </time>
-        {data.category && <span>{data.category}</span>}
+        {data.category && (
+          <a href={`/categories/${taxonomySlug(data.category)}/`}>
+            {data.category}
+          </a>
+        )}
       </div>
 
       {data.tags.length > 0 && (
         <div class="tags">
-          {data.tags.map((tag) => <span>{tag}</span>)}
+          {data.tags.map((tag) => (
+            <a href={`/tags/${taxonomySlug(tag)}/`}>{tag}</a>
+          ))}
         </div>
       )}
     </header>
@@ -110,6 +117,16 @@ const formatDate = (date: Date) =>
 
   .tags span {
     color: var(--accent);
+  }
+
+  .meta a,
+  .tags a {
+    color: var(--accent);
+  }
+
+  .meta a:hover,
+  .tags a:hover {
+    text-decoration: underline;
   }
 
   .prose {
