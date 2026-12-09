@@ -9,8 +9,6 @@ category: "Tools"
 draft: false
 ---
 
-# Markdown Basics
-
 Markdown is a lightweight markup language.
 
 ## Basic formatting

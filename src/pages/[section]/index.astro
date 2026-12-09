@@ -1,0 +1,58 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ContentList from "../../components/ContentList.astro";
+import { sections } from "../../data/sections";
+
+export function getStaticPaths() {
+  return sections.map((section) => ({
+    params: { section: section.slug },
+    props: { section },
+  }));
+}
+
+const { section } = Astro.props;
+
+const entries = (await getCollection(section.collection)).filter(
+  ({ data }) => !data.draft
+);
+---
+
+<BaseLayout title={section.label} description={section.description}>
+  <section class="section-header">
+    <p class="eyebrow">{section.number} — {section.label.toUpperCase()}</p>
+    <h1>{section.label}</h1>
+    <p class="description">{section.description}</p>
+  </section>
+
+  <ContentList entries={entries} section={section.slug} />
+</BaseLayout>
+
+<style>
+  .section-header {
+    max-width: 700px;
+    padding: 80px 0 20px;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(42px, 6vw, 62px);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 18px 0 16px;
+  }
+
+  .description {
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 480px;
+    margin: 0 0 25px;
+  }
+</style>

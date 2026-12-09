@@ -8,10 +8,8 @@ const contentSchema = z.object({
   description: z.string(),
   pubDate: z.coerce.date(),
   updatedDate: z.coerce.date().optional(),
-
   tags: z.array(z.string()).default([]),
   category: z.string().optional(),
-
   cover: z.string().optional(),
   draft: z.boolean().default(false),
   featured: z.boolean().default(false),
@@ -20,6 +18,14 @@ const contentSchema = z.object({
 const articles = defineCollection({
   loader: glob({
     base: "./src/content/articles",
+    pattern: "**/*.{md,mdx}",
+  }),
+  schema: contentSchema,
+});
+
+const journals = defineCollection({
+  loader: glob({
+    base: "./src/content/journals",
     pattern: "**/*.{md,mdx}",
   }),
   schema: contentSchema,
@@ -51,8 +57,8 @@ const life = defineCollection({
 
 export const collections = {
   articles,
+  journals,
   notes,
   projects,
   life,
 };
-

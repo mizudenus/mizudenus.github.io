@@ -1,0 +1,122 @@
+
+---
+interface Props {
+  entries: Array<{
+    id: string;
+    data: {
+      title: string;
+      description: string;
+      pubDate: Date;
+      tags: string[];
+      category?: string;
+      featured: boolean;
+    };
+  }>;
+  section: string;
+}
+
+const { entries, section } = Astro.props;
+
+const sortedEntries = [...entries].sort(
+  (a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime()
+);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+---
+
+<div class="content-list">
+  {sortedEntries.length > 0 ? (
+    sortedEntries.map((entry) => (
+      <a
+        class="content-item"
+        href={`/${section}/${entry.id}/`}
+      >
+        <div class="item-meta">
+          <time datetime={entry.data.pubDate.toISOString()}>
+            {formatDate(entry.data.pubDate)}
+          </time>
+          {entry.data.featured && <span>Featured</span>}
+        </div>
+
+        <h2>{entry.data.title}</h2>
+        <p>{entry.data.description}</p>
+
+        {entry.data.tags.length > 0 && (
+          <div class="tags">
+            {entry.data.tags.map((tag) => (
+              <span>{tag}</span>
+            ))}
+          </div>
+        )}
+      </a>
+    ))
+  ) : (
+    <p class="empty">Nothing here yet. More coming soon.</p>
+  )}
+</div>
+
+<style>
+  .content-list {
+    margin-top: 35px;
+  }
+
+  .content-item {
+    display: block;
+    padding: 25px 10px;
+    border-top: 1px solid var(--border);
+    transition: padding 0.2s ease;
+  }
+
+  .content-item:hover {
+    padding-left: 18px;
+  }
+
+  .item-meta {
+    display: flex;
+    gap: 15px;
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+
+  .item-meta span {
+    color: var(--accent);
+  }
+
+  h2 {
+    font-family: Georgia, serif;
+    font-size: 25px;
+    font-weight: 400;
+    margin: 0 0 8px;
+  }
+
+  .content-item p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .tags span {
+    font-size: 10px;
+    color: var(--accent);
+  }
+
+  .empty {
+    color: var(--text-secondary);
+    padding: 30px 0;
+  }
+</style>
+

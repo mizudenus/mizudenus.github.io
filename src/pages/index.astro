@@ -1,146 +1,120 @@
-
 ---
-import "../styles/global.css";
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { sections } from "../data/sections";
 
-const sections = [
-  {
-    number: "01",
-    title: "Journal",
-    description: "Thoughts, experiences and everyday moments.",
-    href: "/journal/",
-  },
-  {
-    number: "02",
-    title: "Articles",
-    description: "Long-form writing, ideas and perspectives.",
-    href: "/articles/",
-  },
-  {
-    number: "03",
-    title: "Notes",
-    description: "Knowledge, learning and collected references.",
-    href: "/notes/",
-  },
-  {
-    number: "04",
-    title: "Projects",
-    description: "Things I build, explore and experiment with.",
-    href: "/projects/",
-  },
-  {
-    number: "05",
-    title: "Life",
-    description: "Travel, tennis, photography and other memories.",
-    href: "/life/",
-  },
-];
+const latest = (
+  await Promise.all(
+    sections.map(async (section) => {
+      const entries = await getCollection(section.collection);
+
+      return entries
+        .filter(({ data }) => !data.draft)
+        .map((entry) => ({ entry, section }));
+    })
+  )
+)
+  .flat()
+  .sort(
+    (a, b) => b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime()
+  )
+  .slice(0, 5);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta
-      name="description"
-      content="A personal digital garden — thoughts, knowledge and experiences."
-    />
-    <title>Personal Digital Garden</title>
-  </head>
+<BaseLayout>
+  <section class="hero">
+    <p class="eyebrow">PERSONAL DIGITAL GARDEN</p>
 
-  <body>
-    <header class="header container">
-      <a class="brand" href="/">Personal Garden.</a>
+    <h1>
+      A place to think,<br />
+      learn and grow.
+    </h1>
 
-      <nav>
-        <a href="/">Home</a>
-        <a href="/about/">About</a>
-      </nav>
-    </header>
+    <p class="intro">
+      A collection of thoughts, experiences,
+      knowledge and things worth remembering.
+    </p>
 
-    <main class="container">
-      <section class="hero">
-        <p class="eyebrow">PERSONAL DIGITAL GARDEN</p>
+    <div class="hero-meta">
+      <span>EST. 2026</span>
+      <span>·</span>
+      <span>AN ONGOING COLLECTION</span>
+    </div>
+  </section>
 
-        <h1>
-          A place to think,<br />
-          learn and grow.
-        </h1>
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">EXPLORE</p>
+        <h2>Explore the garden</h2>
+      </div>
+      <span class="muted">01 — {String(sections.length).padStart(2, "0")}</span>
+    </div>
 
-        <p class="intro">
-          A collection of thoughts, experiences,
-          knowledge and things worth remembering.
-        </p>
+    <div class="section-list">
+      {sections.map((item) => (
+        <a class="section-card" href={`/${item.slug}/`}>
+          <span class="number">{item.number}</span>
 
-        <div class="hero-meta">
-          <span>EST. 2026</span>
-          <span>·</span>
-          <span>AN ONGOING COLLECTION</span>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">EXPLORE</p>
-            <h2>Explore the garden</h2>
+          <div class="section-content">
+            <h3>{item.label}</h3>
+            <p>{item.description}</p>
           </div>
-          <span class="muted">01 — 05</span>
-        </div>
 
-        <div class="section-list">
-          {sections.map((item) => (
-            <a class="section-card" href={item.href}>
-              <span class="number">{item.number}</span>
+          <span class="arrow">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
 
-              <div class="section-content">
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-              </div>
+  <section class="recent">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">RECENTLY PLANTED</p>
+        <h2>Latest writing</h2>
+      </div>
+    </div>
 
-              <span class="arrow">↗</span>
-            </a>
-          ))}
-        </div>
-      </section>
+    {latest.length > 0 ? (
+      <div class="recent-list">
+        {latest.map(({ entry, section }) => (
+          <a
+            class="recent-item"
+            href={`/${section.slug}/${entry.id}/`}
+          >
+            <div class="recent-meta">
+              <time datetime={entry.data.pubDate.toISOString()}>
+                {formatDate(entry.data.pubDate)}
+              </time>
+              <span>{section.label}</span>
+            </div>
+            <h3>{entry.data.title}</h3>
+            <p>{entry.data.description}</p>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="muted">Nothing planted yet. More coming soon.</p>
+    )}
+  </section>
 
-      <section class="about">
-        <p class="eyebrow">ABOUT THIS SPACE</p>
-        <p>
-          Not everything needs to become an article.
-          Some things are simply worth keeping.
-        </p>
-      </section>
-    </main>
-
-    <footer class="footer container">
-      <span>Personal Digital Garden © 2026</span>
-      <span>Built with Astro.</span>
-    </footer>
-  </body>
-</html>
+  <section class="about">
+    <p class="eyebrow">ABOUT THIS SPACE</p>
+    <p>
+      Not everything needs to become an article.
+      Some things are simply worth keeping.
+    </p>
+  </section>
+</BaseLayout>
 
 <style>
-  .header {
-    height: 82px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .brand {
-    font-family: Georgia, serif;
-    font-size: 21px;
-    font-weight: 600;
-  }
-
-  nav {
-    display: flex;
-    gap: 28px;
-    font-size: 13px;
-    color: var(--text-secondary);
-  }
-
   .hero {
     padding: 105px 0 95px;
     max-width: 700px;
@@ -240,6 +214,40 @@ const sections = [
     color: var(--accent);
   }
 
+  .recent {
+    padding: 10px 0 70px;
+  }
+
+  .recent-item {
+    display: block;
+    padding: 25px 10px;
+    border-top: 1px solid var(--border);
+    transition: padding 0.2s ease;
+  }
+
+  .recent-item:hover {
+    padding-left: 18px;
+  }
+
+  .recent-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .recent-meta span {
+    color: var(--accent);
+  }
+
+  .recent-item p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+  }
+
   .about {
     border-top: 1px solid var(--border);
     padding: 50px 0 80px;
@@ -250,15 +258,6 @@ const sections = [
     font-family: Georgia, serif;
     font-size: 27px;
     line-height: 1.6;
-  }
-
-  .footer {
-    border-top: 1px solid var(--border);
-    padding: 28px 0;
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--text-secondary);
   }
 
   @media (max-width: 600px) {
@@ -272,11 +271,6 @@ const sections = [
 
     .section-content p {
       line-height: 1.6;
-    }
-
-    .footer {
-      gap: 15px;
-      flex-wrap: wrap;
     }
   }
 </style>

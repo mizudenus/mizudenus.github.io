@@ -10,8 +10,6 @@ draft: false
 featured: true
 ---
 
-# Welcome to My Digital Garden
-
 This is the beginning of my personal digital garden.
 
 A place to collect ideas, experiences, knowledge,
