@@ -1,0 +1,432 @@
+
+---
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Quick Capture | Personal Garden</title>
+  </head>
+
+  <body>
+    <main class="capture-shell">
+      <header class="page-header">
+        <a href="/" class="back-link">← Personal Garden</a>
+        <span class="private-label">PRIVATE CAPTURE</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">YOUR DIGITAL INBOX</p>
+        <h1>Quick capture.</h1>
+        <p class="subtitle">
+          Save a thought now. Organize it later.
+        </p>
+      </section>
+
+      <section id="login-panel" class="panel">
+        <h2>Welcome back</h2>
+        <p class="helper">Enter your capture password to continue.</p>
+
+        <form id="login-form">
+          <label for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Your capture password"
+            required
+          />
+          <button type="submit" id="login-button">Unlock capture</button>
+        </form>
+      </section>
+
+      <section id="capture-panel" class="panel" hidden>
+        <div class="panel-heading">
+          <div>
+            <h2>New note</h2>
+            <p class="helper">Your note goes directly to your private inbox.</p>
+          </div>
+          <button type="button" id="logout-button" class="text-button">
+            Lock
+          </button>
+        </div>
+
+        <form id="capture-form">
+          <label for="title">Title <span class="optional">Optional</span></label>
+          <input
+            id="title"
+            type="text"
+            maxlength="120"
+            placeholder="Give this thought a name"
+          />
+
+          <label for="content">Your note</label>
+          <textarea
+            id="content"
+            rows="9"
+            maxlength="20000"
+            placeholder="What's on your mind?"
+            required
+          ></textarea>
+
+          <label for="tags">Tags <span class="optional">Optional</span></label>
+          <input
+            id="tags"
+            type="text"
+            placeholder="ideas, reading, tennis"
+          />
+          <p class="field-hint">Separate tags with commas.</p>
+
+          <button type="submit" id="save-button">Save note</button>
+        </form>
+      </section>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <footer>
+        <span>Private repository · Markdown</span>
+        <span>Personal Garden</span>
+      </footer>
+    </main>
+  </body>
+</html>
+
+<script>
+  const API = "https://mizudenus-capture-api.mizudenus.workers.dev";
+  const SESSION_KEY = "garden_capture_session";
+
+  const loginPanel = document.querySelector("#login-panel");
+  const capturePanel = document.querySelector("#capture-panel");
+  const loginForm = document.querySelector("#login-form");
+  const captureForm = document.querySelector("#capture-form");
+  const passwordInput = document.querySelector("#password");
+  const titleInput = document.querySelector("#title");
+  const contentInput = document.querySelector("#content");
+  const tagsInput = document.querySelector("#tags");
+  const loginButton = document.querySelector("#login-button");
+  const saveButton = document.querySelector("#save-button");
+  const logoutButton = document.querySelector("#logout-button");
+  const status = document.querySelector("#status");
+
+  let sessionToken = sessionStorage.getItem(SESSION_KEY);
+
+  function showStatus(message, type = "") {
+    status.textContent = message;
+    status.className = `status ${type}`;
+  }
+
+  function showCapture() {
+    loginPanel.hidden = true;
+    capturePanel.hidden = false;
+    contentInput.focus();
+  }
+
+  function showLogin() {
+    sessionToken = null;
+    sessionStorage.removeItem(SESSION_KEY);
+    capturePanel.hidden = true;
+    loginPanel.hidden = false;
+  }
+
+  if (sessionToken) {
+    showCapture();
+  }
+
+  loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+    showStatus("");
+
+    try {
+      const response = await fetch(`${API}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          password: passwordInput.value,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Login failed.");
+      }
+
+      sessionToken = result.token;
+      sessionStorage.setItem(SESSION_KEY, sessionToken);
+      passwordInput.value = "";
+
+      showCapture();
+      showStatus("You're signed in.", "success");
+    } catch (error) {
+      showStatus(
+        error instanceof Error ? error.message : "Unable to log in.",
+        "error",
+      );
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "Unlock capture";
+    }
+  });
+
+  captureForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!sessionToken) {
+      showLogin();
+      showStatus("Please log in again.", "error");
+      return;
+    }
+
+    const title = titleInput.value.trim();
+    const content = contentInput.value.trim();
+    const tags = tagsInput.value
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+
+    if (!content) {
+      showStatus("Please write something before saving.", "error");
+      return;
+    }
+
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+    showStatus("");
+
+    try {
+      const response = await fetch(`${API}/save`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({ title, content, tags }),
+      });
+
+      const result = await response.json();
+
+      if (response.status === 401) {
+        showLogin();
+        throw new Error("Your session expired. Please log in again.");
+      }
+
+      if (!response.ok) {
+        throw new Error(result.error || "Could not save your note.");
+      }
+
+      captureForm.reset();
+      showStatus("✓ Saved to your private inbox.", "success");
+      contentInput.focus();
+    } catch (error) {
+      showStatus(
+        error instanceof Error ? error.message : "Unable to save note.",
+        "error",
+      );
+    } finally {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save note";
+    }
+  });
+
+  logoutButton.addEventListener("click", () => {
+    showLogin();
+    showStatus("You have been logged out.");
+  });
+</script>
+
+<style>
+  body {
+    background: var(--background);
+  }
+
+  .capture-shell {
+    width: min(620px, calc(100% - 36px));
+    min-height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-header {
+    height: 72px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back-link {
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .private-label,
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1.8px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .intro {
+    padding: 48px 0 30px;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: clamp(38px, 8vw, 52px);
+    margin: 12px 0;
+    letter-spacing: -1px;
+  }
+
+  .subtitle,
+  .helper {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+  }
+
+  .panel h2 {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin: 0 0 5px;
+  }
+
+  .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .panel-heading .helper {
+    margin-bottom: 0;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+  }
+
+  .optional,
+  .field-hint {
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--text-primary);
+    border-radius: 7px;
+    padding: 13px 14px;
+    font-size: 14px;
+    outline: none;
+  }
+
+  input:focus,
+  textarea:focus {
+    border-color: var(--accent);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 180px;
+    line-height: 1.7;
+  }
+
+  .field-hint {
+    margin: 7px 0 0;
+  }
+
+  button {
+    border: 0;
+    border-radius: 7px;
+    background: var(--accent);
+    color: white;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 24px;
+  }
+
+  button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .text-button {
+    margin: 0;
+    padding: 5px 0;
+    color: var(--text-secondary);
+    background: transparent;
+    font-weight: 400;
+  }
+
+  .status {
+    min-height: 24px;
+    margin: 16px 2px;
+    font-size: 13px;
+  }
+
+  .status.success {
+    color: #527b4c;
+  }
+
+  .status.error {
+    color: #b34e42;
+  }
+
+  footer {
+    margin-top: auto;
+    padding: 28px 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--text-secondary);
+    font-size: 10px;
+  }
+
+  @media (max-width: 480px) {
+    .intro {
+      padding-top: 35px;
+    }
+
+    .panel {
+      padding: 21px;
+    }
+
+    footer {
+      flex-direction: column;
+    }
+  }
+</style>
