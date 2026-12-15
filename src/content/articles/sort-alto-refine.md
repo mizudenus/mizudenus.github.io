@@ -9,6 +9,12 @@ tags:
   - algorithms
 category: algorithms
 cover: /uploads/IMG_2211.JPG
+gallery:
+  - /uploads/EagleXYja4D.jpg
+  - /uploads/OwlEgHnzl.jpg
+  - /uploads/Parrot11tULl.jpg
+  - /uploads/PenguinuYlhUs.jpg
+  - /uploads/Zebra3xsWqP.jpg
 draft: false
 featured: true
 ---
