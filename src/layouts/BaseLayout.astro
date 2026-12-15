@@ -25,6 +25,15 @@ const pageTitle = title
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <script is:inline>
+      (() => {
+        const savedTheme = localStorage.getItem("garden-theme");
+
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+      })();
+    </script>
     <title>{pageTitle}</title>
   </head>
 
@@ -40,6 +49,15 @@ const pageTitle = title
         <a href="/search/">Search</a>
         <a href="/about/">About</a>
       </nav>
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-label="Toggle color theme"
+        aria-pressed="false"
+      >
+        ☾ Dark
+      </button>
     </header>
 
     <main class="container">
@@ -50,6 +68,36 @@ const pageTitle = title
       <span>Personal Digital Garden © 2026</span>
       <span>Built with Astro.</span>
     </footer>
+    <script is:inline>
+      window.addEventListener("DOMContentLoaded", () => {
+        const button = document.getElementById("theme-toggle");
+        if (!button) return;
+
+        const getCurrentTheme = () => {
+          return document.documentElement.dataset.theme ||
+            (window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light");
+        };
+
+        const updateButton = () => {
+          const isDark = getCurrentTheme() === "dark";
+          button.textContent = isDark ? "☀ Light" : "☾ Dark";
+          button.setAttribute("aria-pressed", String(isDark));
+        };
+
+        button.addEventListener("click", () => {
+          const nextTheme = getCurrentTheme() === "dark" ? "light" : "dark";
+
+          document.documentElement.dataset.theme = nextTheme;
+          localStorage.setItem("garden-theme", nextTheme);
+
+          updateButton();
+        });
+
+        updateButton();
+      });
+    </script>
   </body>
 </html>
 
@@ -61,6 +109,7 @@ const pageTitle = title
   justify-content: space-between;
   gap: 24px;
   border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
 }
 
 .brand {
@@ -95,6 +144,22 @@ const pageTitle = title
   gap: 12px;
   font-size: 11px;
   color: var(--text-secondary);
+}
+
+.theme-toggle {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 7px 12px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
 }
 
 @media (max-width: 900px) {

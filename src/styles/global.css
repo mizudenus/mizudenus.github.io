@@ -19,6 +19,45 @@
   --border: #e9e7e0;
 }
 
+
+:root {
+  color-scheme: light;
+}
+
+/* Explicit dark theme */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #171916;
+  --surface: #20241f;
+  --surface-secondary: #292e28;
+  --text-primary: #e8e9e3;
+  --text-secondary: #a6aa9e;
+  --accent: #a5b89a;
+  --border: #343a32;
+
+  color: var(--text-primary);
+  background: var(--background);
+}
+
+/* Follow the operating system when no preference is saved */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+
+    --background: #171916;
+    --surface: #20241f;
+    --surface-secondary: #292e28;
+    --text-primary: #e8e9e3;
+    --text-secondary: #a6aa9e;
+    --accent: #a5b89a;
+    --border: #343a32;
+
+    color: var(--text-primary);
+    background: var(--background);
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -62,8 +101,8 @@ img {
 }
 
 ::selection {
-  background: #dce5d6;
-  color: #242424;
+  background: var(--accent);
+  color: var(--background);
 }
 
 :focus-visible {
