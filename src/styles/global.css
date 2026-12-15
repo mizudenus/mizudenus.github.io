@@ -25,12 +25,14 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 a {
@@ -46,6 +48,7 @@ textarea {
 
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 
@@ -61,4 +64,15 @@ img {
 ::selection {
   background: #dce5d6;
   color: #242424;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    width: calc(100% - 36px);
+  }
 }

@@ -1,0 +1,276 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { sections } from "../data/sections";
+
+const latest = (
+  await Promise.all(
+    sections.map(async (section) => {
+      const entries = await getCollection(section.collection);
+
+      return entries
+        .filter(({ data }) => !data.draft)
+        .map((entry) => ({ entry, section }));
+    })
+  )
+)
+  .flat()
+  .sort(
+    (a, b) => b.entry.data.pubDate.getTime() - a.entry.data.pubDate.getTime()
+  )
+  .slice(0, 5);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+---
+
+<BaseLayout>
+  <section class="hero">
+    <p class="eyebrow">PERSONAL DIGITAL GARDEN</p>
+
+    <h1>
+      A place to think,<br />
+      learn and grow.
+    </h1>
+
+    <p class="intro">
+      A collection of thoughts, experiences,
+      knowledge and things worth remembering.
+    </p>
+
+    <div class="hero-meta">
+      <span>EST. 2026</span>
+      <span>·</span>
+      <span>AN ONGOING COLLECTION</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">EXPLORE</p>
+        <h2>Explore the garden</h2>
+      </div>
+      <span class="muted">01 — {String(sections.length).padStart(2, "0")}</span>
+    </div>
+
+    <div class="section-list">
+      {sections.map((item) => (
+        <a class="section-card" href={`/${item.slug}/`}>
+          <span class="number">{item.number}</span>
+
+          <div class="section-content">
+            <h3>{item.label}</h3>
+            <p>{item.description}</p>
+          </div>
+
+          <span class="arrow">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="recent">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">RECENTLY PLANTED</p>
+        <h2>Latest writing</h2>
+      </div>
+    </div>
+
+    {latest.length > 0 ? (
+      <div class="recent-list">
+        {latest.map(({ entry, section }) => (
+          <a
+            class="recent-item"
+            href={`/${section.slug}/${entry.id}/`}
+          >
+            <div class="recent-meta">
+              <time datetime={entry.data.pubDate.toISOString()}>
+                {formatDate(entry.data.pubDate)}
+              </time>
+              <span>{section.label}</span>
+            </div>
+            <h3>{entry.data.title}</h3>
+            <p>{entry.data.description}</p>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="muted">Nothing planted yet. More coming soon.</p>
+    )}
+  </section>
+
+  <section class="about">
+    <p class="eyebrow">ABOUT THIS SPACE</p>
+    <p>
+      Not everything needs to become an article.
+      Some things are simply worth keeping.
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 105px 0 95px;
+    max-width: 700px;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(48px, 7vw, 76px);
+    line-height: 1.1;
+    letter-spacing: -2px;
+    font-weight: 400;
+    margin: 25px 0;
+  }
+
+  .intro {
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.9;
+    max-width: 480px;
+  }
+
+  .hero-meta {
+    margin-top: 35px;
+    display: flex;
+    gap: 12px;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    color: var(--text-secondary);
+  }
+
+  .section {
+    padding: 30px 0 90px;
+  }
+
+  .section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 30px;
+  }
+
+  h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+    font-size: 32px;
+    margin: 12px 0 0;
+  }
+
+  .muted {
+    font-size: 12px;
+  }
+
+  .section-card {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 25px 10px;
+    border-top: 1px solid var(--border);
+    transition: padding 0.2s ease;
+  }
+
+  .section-card:hover {
+    padding-left: 18px;
+  }
+
+  .number {
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  .section-content {
+    flex: 1;
+  }
+
+  h3 {
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: 400;
+    margin: 0 0 7px;
+  }
+
+  .section-content p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .arrow {
+    font-size: 20px;
+    color: var(--accent);
+  }
+
+  .recent {
+    padding: 10px 0 70px;
+  }
+
+  .recent-item {
+    display: block;
+    padding: 25px 10px;
+    border-top: 1px solid var(--border);
+    transition: padding 0.2s ease;
+  }
+
+  .recent-item:hover {
+    padding-left: 18px;
+  }
+
+  .recent-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .recent-meta span {
+    color: var(--accent);
+  }
+
+  .recent-item p {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  .about {
+    border-top: 1px solid var(--border);
+    padding: 50px 0 80px;
+    max-width: 650px;
+  }
+
+  .about > p:last-child {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 600px) {
+    .hero {
+      padding: 75px 0;
+    }
+
+    .section-card {
+      gap: 14px;
+    }
+
+    .section-content p {
+      line-height: 1.6;
+    }
+  }
+</style>
