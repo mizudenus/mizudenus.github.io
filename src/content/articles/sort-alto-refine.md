@@ -8,6 +8,7 @@ updatedDate: 2026-12-16
 tags:
   - algorithms
 category: algorithms
+cover: /uploads/IMG_2211.JPG
 draft: false
 featured: true
 ---
