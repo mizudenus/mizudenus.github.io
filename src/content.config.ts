@@ -11,6 +11,8 @@ const contentSchema = z.object({
   tags: z.array(z.string()).default([]),
   category: z.string().optional(),
   cover: z.string().optional(),
+  //add img gallery
+  gallery: z.array(z.string()).default([]),
   draft: z.boolean().default(false),
   featured: z.boolean().default(false),
 });

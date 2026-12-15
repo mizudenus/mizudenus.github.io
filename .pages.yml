@@ -35,6 +35,12 @@ content:
         type: string
       - name: cover
         type: image
+      - name: gallery
+        label: Image Gallery
+        type: image
+        options:
+          multiple: { max: 12 }
+          unique: true
       - name: draft
         type: boolean
         default: false
@@ -75,6 +81,12 @@ content:
         type: string
       - name: cover
         type: image
+      - name: gallery
+        label: Image Gallery
+        type: image
+        options:
+          multiple: { max: 12 }
+          unique: true
       - name: draft
         type: boolean
         default: false
@@ -115,6 +127,12 @@ content:
         type: string
       - name: cover
         type: image
+      - name: gallery
+        label: Image Gallery
+        type: image
+        options:
+          multiple: { max: 12 }
+          unique: true
       - name: draft
         type: boolean
         default: false
@@ -155,6 +173,12 @@ content:
         type: string
       - name: cover
         type: image
+      - name: gallery
+        label: Image Gallery
+        type: image
+        options:
+          multiple: { max: 12 }
+          unique: true
       - name: draft
         type: boolean
         default: false
@@ -195,6 +219,12 @@ content:
         type: string
       - name: cover
         type: image
+      - name: gallery
+        label: Image Gallery
+        type: image
+        options:
+          multiple: { max: 12 }
+          unique: true
       - name: draft
         type: boolean
         default: false
