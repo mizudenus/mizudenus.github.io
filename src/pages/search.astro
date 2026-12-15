@@ -1,0 +1,60 @@
+
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Search"
+  description="Search articles, notes, journals, projects and life entries."
+>
+  <section class="search-page">
+    <p class="eyebrow">EXPLORE THE GARDEN</p>
+    <h1>Search</h1>
+    <p class="description">
+      Search across published articles, notes, journals, projects and experiences.
+    </p>
+
+    <div id="search"></div>
+  </section>
+</BaseLayout>
+
+<link rel="stylesheet" href="/_pagefind/pagefind-ui.css" />
+
+<script is:inline src="/_pagefind/pagefind-ui.js"></script>
+
+<script is:inline>
+  window.addEventListener("DOMContentLoaded", () => {
+    new window.PagefindUI({
+      element: "#search",
+      showSubResults: true,
+      showImages: false,
+      resetStyles: false,
+    });
+  });
+</script>
+
+<style>
+  .search-page {
+    max-width: 760px;
+    padding: 80px 0;
+  }
+
+  .eyebrow {
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(42px, 6vw, 62px);
+    font-weight: 400;
+    margin: 18px 0 16px;
+  }
+
+  .description {
+    color: var(--text-secondary);
+    line-height: 1.8;
+    margin-bottom: 36px;
+  }
+</style>
